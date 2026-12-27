@@ -1,1 +1,228 @@
-$file:/workspace/monetization-channels/n8n3-free-ports/public-sync/support-inbox-desk-free/workflows/f1-support-triage-basic.json
+{
+  "name": "F1 Support Triage Basic",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## F1 Support Triage Basic\n\nDraft-only starter. Classifies inbound mail, writes a ticket row, and creates a Gmail **draft** for a human to review.\n\nNever auto-sends customer replies.\n\nImport `templates/tickets.csv` and `templates/faq-kb.csv` into your own spreadsheet. Replace `YOUR_GOOGLE_SHEET_ID` and placeholder credentials.\n\nTested on self-hosted n8n 3.7.6 (mock-transport runs). Imports on self-hosted n8n 2.50.20 (import only; 3.x recommended). n8n Cloud and live Google OAuth2 have not been verified.",
+        "width": 460,
+        "height": 320,
+        "color": 5
+      },
+      "id": "f1-0001-4000-8000-000000000001",
+      "name": "Free Starter Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f1-0002-4000-8000-000000000002",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1-from",
+              "name": "from",
+              "value": "Alex Customer <alex.customer@example.com>",
+              "type": "string"
+            },
+            {
+              "id": "f1-subject",
+              "name": "subject",
+              "value": "Need a refund for ORD-10042",
+              "type": "string"
+            },
+            {
+              "id": "f1-body",
+              "name": "body",
+              "value": "Hello, I was charged twice and need a refund for order ORD-10042.",
+              "type": "string"
+            },
+            {
+              "id": "f1-thread",
+              "name": "threadId",
+              "value": "thread-free-10042",
+              "type": "string"
+            },
+            {
+              "id": "f1-created",
+              "name": "created_at",
+              "value": "2026-01-15T10:00:00.000Z",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f1-0003-4000-8000-000000000003",
+      "name": "Load Sample Ticket",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const CATEGORY_RULES = [\n  { category: 'refund', keywords: ['refund', 'money back', 'chargeback', 'reimburse'] },\n  { category: 'billing', keywords: ['invoice', 'billing', 'payment', 'charged', 'subscription', 'receipt'] },\n  { category: 'account', keywords: ['password', 'login', 'log in', 'account', '2fa', 'two-factor', 'sign in'] },\n  { category: 'technical', keywords: ['bug', 'error', 'crash', 'not working', 'broken', 'outage', 'timeout', 'api'] },\n];\n\nconst SLA_MINUTES = { P1: 60, P2: 240, P3: 480, P4: 1440 };\n\nfunction classifyCategory(text) {\n  const hay = String(text || '').toLowerCase();\n  for (const rule of CATEGORY_RULES) {\n    if (rule.keywords.some((k) => hay.includes(k))) return rule.category;\n  }\n  return 'general';\n}\n\nfunction extractOrderId(text) {\n  const match = String(text || '').match(/\\b(ORD[-_][A-Z0-9]{3,}|ORD[0-9]{3,})\\b/i);\n  return match ? match[1].toUpperCase().replace('_', '-') : '';\n}\n\nfunction extractInvoiceId(text) {\n  const match = String(text || '').match(/\\b(INV[-_][A-Z0-9]{3,}|INV[0-9]{3,})\\b/i);\n  return match ? match[1].toUpperCase().replace('_', '-') : '';\n}\n\nfunction parseFrom(raw) {\n  if (raw && typeof raw === 'object') {\n    const first = Array.isArray(raw.value) ? raw.value[0] : null;\n    const address = first && first.address ? String(first.address) : (raw.address ? String(raw.address) : '');\n    const name = first && first.name ? String(first.name) : (raw.name ? String(raw.name) : '');\n    if (address || name) {\n      const email = address.toLowerCase();\n      return { email, name: name || (email ? email.split('@')[0] : 'Customer') };\n    }\n    if (raw.text) return parseFrom(String(raw.text));\n    return { email: '', name: 'Customer' };\n  }\n  const text = String(raw || '');\n  const emailMatch = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i);\n  const email = emailMatch ? emailMatch[0].toLowerCase() : '';\n  let name = text.replace(/<[^>]+>/, '').replace(email, '').replace(/[\"']/g, '').trim();\n  if (!name && email) name = email.split('@')[0];\n  return { email, name: name || 'Customer' };\n}\n\nfunction toIsoSafe(value) {\n  if (value == null || value === '') return '';\n  try {\n    if (value instanceof Date) {\n      return Number.isNaN(value.getTime()) ? '' : value.toISOString();\n    }\n    const text = String(value).trim();\n    if (!text) return '';\n    if (/^\\d{11,}$/.test(text)) {\n      const epoch = new Date(Number(text));\n      return Number.isNaN(epoch.getTime()) ? '' : epoch.toISOString();\n    }\n    const parsed = new Date(text);\n    return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString();\n  } catch (e) {\n    return '';\n  }\n}\n\nfunction parseEmailDate(row) {\n  const source = row || {};\n  const headers = source.headers || {};\n  const candidates = [source.internalDate, source.date, headers.date, source.created_at];\n  for (const candidate of candidates) {\n    const iso = toIsoSafe(candidate);\n    if (iso) return iso;\n  }\n  return new Date().toISOString();\n}\n\nfunction assignPriority(text, category) {\n  const hay = String(text || '').toLowerCase();\n  const p1 = ['outage', 'production down', 'urgent', 'asap', 'cannot access', 'security breach', 'legal'];\n  const p2 = ['refund', 'charged twice', 'billing dispute', 'not working'];\n  if (p1.some((k) => hay.includes(k))) return 'P1';\n  if (p2.some((k) => hay.includes(k)) || category === 'refund') return 'P2';\n  if (category === 'technical' || category === 'billing' || category === 'account') return 'P3';\n  return 'P4';\n}\n\nfunction addCalendarMinutes(iso, minutes) {\n  const date = new Date(iso);\n  if (Number.isNaN(date.getTime())) return new Date().toISOString();\n  date.setUTCMinutes(date.getUTCMinutes() + Number(minutes || 0));\n  return date.toISOString();\n}\n\nfunction slaDueAt(createdAt, priority) {\n  return addCalendarMinutes(createdAt, SLA_MINUTES[priority] || SLA_MINUTES.P4);\n}\n\nfunction renderTemplate(tpl, vars) {\n  return String(tpl || '').replace(/\\{\\{\\s*([a-z0-9_]+)\\s*\\}\\}/gi, (_, key) => {\n    return vars[key] != null && vars[key] !== '' ? String(vars[key]) : '';\n  });\n}\n\nfunction newTicketId(threadId, createdAt) {\n  const stamp = String(createdAt || '').replace(/[-:TZ.]/g, '').slice(0, 14);\n  const tail = String(threadId || 'thread').replace(/[^A-Za-z0-9]/g, '').slice(-6) || '000001';\n  return 'TCK-' + stamp + '-' + tail;\n}\n\n// --- n8n adapter ---\nconst incoming = $input.all();\nconst output = [];\nfor (const item of incoming) {\n  const row = item.json || {};\n  const parsed = parseFrom(row.from || row.customer_email || '');\n  const subject = row.subject || '';\n  const body = row.body || row.snippet || row.text || '';\n  const text = subject + '\\n' + body;\n  const createdAt = parseEmailDate(row);\n  const category = classifyCategory(text);\n  const priority = assignPriority(text, category);\n  const ticketId = row.ticket_id || newTicketId(row.threadId || row.gmail_thread_id || 'free', createdAt);\n  const ticket = {\n    ticket_id: ticketId,\n    gmail_thread_id: row.threadId || row.gmail_thread_id || '',\n    customer_email: parsed.email || row.customer_email || '',\n    customer_name: parsed.name || row.customer_name || 'Customer',\n    subject,\n    body,\n    category,\n    priority,\n    status: 'open',\n    order_id: extractOrderId(text),\n    invoice_id: extractInvoiceId(text),\n    created_at: createdAt,\n    sla_due_at: slaDueAt(createdAt, priority),\n    draft_status: 'pending',\n    draft_subject: 'Re: ' + subject,\n    draft_body: renderTemplate(\n      'Hello {{customer_name}},\\n\\nThanks for contacting support. Your ticket {{ticket_id}} is in our queue.\\nCategory: {{category}}\\nPriority: {{priority}}\\nOrder: {{order_id}}\\n\\nA teammate will review this draft before anything is sent.\\n',\n      {\n        customer_name: parsed.name || 'Customer',\n        ticket_id: ticketId,\n        category,\n        priority,\n        order_id: extractOrderId(text) || 'n/a',\n      }\n    ),\n  };\n  output.push({ json: ticket });\n}\nreturn output;\n",
+        "language": "javaScript"
+      },
+      "id": "f1-0004-4000-8000-000000000004",
+      "name": "Classify Ticket Basic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "notes": "Run Once for All Items."
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Tickets",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {},
+        "authentication": "oAuth2"
+      },
+      "id": "f1-0005-4000-8000-000000000005",
+      "name": "Append Ticket Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        740,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ $('Classify Ticket Basic').item.json.draft_subject }}",
+        "emailType": "text",
+        "message": "={{ $('Classify Ticket Basic').item.json.draft_body }}",
+        "options": {
+          "threadId": "={{ $('Classify Ticket Basic').item.json.gmail_thread_id }}",
+          "sendTo": "={{ $('Classify Ticket Basic').item.json.customer_email }}"
+        },
+        "authentication": "oAuth2"
+      },
+      "id": "f1-0006-4000-8000-000000000006",
+      "name": "Create Acknowledgement Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const FREE_TICKET_COLUMNS = ['ticket_id', 'gmail_thread_id', 'customer_email', 'customer_name', 'subject', 'category', 'priority', 'status', 'created_at', 'sla_due_at'];\n\nfunction sanitizeSheetCell(value) {\n  if (value == null) return '';\n  const text = String(value);\n  if (/^[\\t\\r ]*[=+\\-@]/.test(text)) return \"'\" + text;\n  return text;\n}\n\nfunction projectColumns(row, columns) {\n  const out = {};\n  const source = row || {};\n  for (const column of columns) {\n    out[column] = sanitizeSheetCell(source[column] == null ? '' : source[column]);\n  }\n  return out;\n}\n\n// --- n8n adapter ---\nreturn $input.all().map((item) => ({ json: projectColumns(item.json || {}, FREE_TICKET_COLUMNS) }));\n",
+        "language": "javaScript"
+      },
+      "id": "f1-0007-4000-8000-000000000007",
+      "name": "Project Free Ticket Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        620,
+        0
+      ],
+      "notes": "Run Once for All Items."
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Load Sample Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Sample Ticket": {
+      "main": [
+        [
+          {
+            "node": "Classify Ticket Basic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Ticket Basic": {
+      "main": [
+        [
+          {
+            "node": "Project Free Ticket Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Ticket Row": {
+      "main": [
+        [
+          {
+            "node": "Create Acknowledgement Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Project Free Ticket Row": {
+      "main": [
+        [
+          {
+            "node": "Append Ticket Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC"
+  },
+  "meta": {}
+}
