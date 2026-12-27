@@ -1,0 +1,3 @@
+ticket_id,gmail_thread_id,customer_email,customer_name,subject,category,priority,status,created_at,sla_due_at
+TCK-20260115100000-10042,thread-free-10042,alex.customer@example.com,Alex Customer,Need a refund for ORD-10042,refund,P2,open,2026-01-15T10:00:00.000Z,2026-01-15T14:00:00.000Z
+TCK-20260115113000-2048,thread-free-2048,blair.ng@example.org,Blair Ng,Invoice INV-2048 looks wrong,billing,P3,open,2026-01-15T11:30:00.000Z,2026-01-15T19:30:00.000Z

@@ -1,0 +1,26 @@
+article_id,category,title,keywords,answer_template
+KB-REFUND-01,refund,Refund request received,"refund,money back,charged twice","Hello {{customer_name}},
+
+We received your refund request for ticket {{ticket_id}} (order {{order_id}}). A teammate will review the draft and confirm the next step.
+
+Support Inbox Desk"
+KB-BILL-01,billing,Invoice question,"invoice,billing,payment,receipt","Hello {{customer_name}},
+
+Thanks for writing about billing on ticket {{ticket_id}}. We are checking invoice {{invoice_id}} and will follow up from this thread.
+
+Support Inbox Desk"
+KB-TECH-01,technical,Troubleshooting start,"error,bug,not working,crash","Hello {{customer_name}},
+
+Sorry the product is not working as expected. Ticket {{ticket_id}} is in the technical queue. Please reply with the exact error text if you have it.
+
+Support Inbox Desk"
+KB-ACCT-01,account,Account access,"password,login,account,2fa","Hello {{customer_name}},
+
+We can help with account access on ticket {{ticket_id}}. Use the password reset page, then reply here if you still cannot sign in.
+
+Support Inbox Desk"
+KB-GEN-01,general,General acknowledgement,"help,question,support","Hello {{customer_name}},
+
+Thanks for contacting support. Ticket {{ticket_id}} is open and a teammate will review this draft before any reply is sent.
+
+Support Inbox Desk"
