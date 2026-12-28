@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## F1 Support Triage Basic\n\nDraft-only starter. Classifies inbound mail, writes a ticket row, and creates a Gmail **draft** for a human to review.\n\nNever auto-sends customer replies.\n\nImport `templates/tickets.csv` and `templates/faq-kb.csv` into your own spreadsheet. Replace `YOUR_GOOGLE_SHEET_ID` and placeholder credentials.\n\nTested on self-hosted n8n 3.7.6 (mock-transport runs). Imports on self-hosted n8n 2.50.20 (import only; 3.x recommended). n8n Cloud and live Google OAuth2 have not been verified.",
+        "content": "## F1 Support Triage Basic\n\nDraft-only starter. Classifies inbound mail, writes a ticket row, and creates a Gmail **draft** for a human to review.\n\nNever auto-sends customer replies.\n\nImport `templates/tickets.csv` and `templates/faq-kb.csv` into your own spreadsheet. Replace `YOUR_GOOGLE_SHEET_ID` and placeholder credentials.\n\nTested on self-hosted n8n 3.0.0, 3.4.1, 3.6.8 and 3.7.6 (real import and mock-transport runs). Imports on self-hosted n8n 2.50.20 (import only; 3.x recommended). n8n Cloud and live Google OAuth2 have not been verified.",
         "width": 460,
         "height": 320,
         "color": 5
@@ -140,7 +140,7 @@
       "id": "f1-0006-4000-8000-000000000006",
       "name": "Create Acknowledgement Draft",
       "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.3,
+      "typeVersion": 2.2,
       "position": [
         1000,
         0
