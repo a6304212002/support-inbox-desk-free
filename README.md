@@ -4,6 +4,16 @@ A self-hosted n8n starter for customer-support ticket triage. It classifies inbo
 
 This starter runs on your own n8n, Gmail, and spreadsheet. It does not require a paid API.
 
+## Get the free files
+
+Clone with Git:
+
+```bash
+git clone https://github.com/a6304212002/support-inbox-desk-free.git
+```
+
+Or open https://github.com/a6304212002/support-inbox-desk-free, click **Code**, then **Download ZIP**. After you have the files, follow `QUICKSTART.md`.
+
 ## Safety
 
 - Customer replies are created as Gmail drafts only.
@@ -59,10 +69,10 @@ Follow `QUICKSTART.md`.
 
 Other free starters:
 
-- Inbound Lead Desk for n8n (free starter): free n8n workflows for intake, validation, deduplication, rule-based scoring, and overdue follow-up reminders for your own inbound leads.
-- Invoice Inbox Ledger for n8n (free starter): free n8n workflows that archive invoice and receipt emails, keep a Google Sheets ledger, and send a monthly missing-invoice reminder.
-- AI Coding Guardrails Kit (free starter): free MIT starter with plain-text AI coding guardrail rules and a zero-dependency Python pre-commit checker.
-- Release Gate & Rollback Kit (free starter): free offline MIT starter for a local pre-release check and a short rollback plan template.
+- [Inbound Lead Desk for n8n (free starter)](https://github.com/a6304212002/inbound-lead-desk-free): free n8n workflows for intake, validation, deduplication, rule-based scoring, and overdue follow-up reminders for your own inbound leads.
+- [Invoice Inbox Ledger for n8n (free starter)](https://github.com/a6304212002/invoice-inbox-ledger-free): free n8n workflows that archive invoice and receipt emails, keep a Google Sheets ledger, and send a monthly missing-invoice reminder.
+- [AI Coding Guardrails Kit (free starter)](https://github.com/a6304212002/agent-guardrails-starter): free MIT starter with plain-text AI coding guardrail rules and a zero-dependency Python pre-commit checker.
+- [Release Gate & Rollback Kit (free starter)](https://github.com/a6304212002/release-gate-starter): free offline MIT starter for a local pre-release check and a short rollback plan template.
 
 Paid kits and APIs:
 
@@ -72,3 +82,17 @@ Paid kits and APIs:
 - [Release Gate & Rollback Kit](https://grokbotuser62.gumroad.com/l/release-gate-rollback-kit): paid kits with fuller release checklists, rollback plans, and gate scripts.
 - [Email DNS Audit API](https://rapidapi.com/lopsidedbrittlestar/api/email-domain-security-dns-audit-api): checks a domain's email authentication and DNS security records.
 - [OpenAPI Breaking-Change Diff API](https://rapidapi.com/lopsidedbrittlestar/api/openapi-breaking-change-diff-api): compares two OpenAPI specs and reports breaking changes.
+
+Ops and reliability starters:
+
+- [On-Call & Incident Command Kit (free starter)](https://github.com/a6304212002/incident-command-starter): free MIT starter with a first 10 minutes response card, a short severity table, a blank postmortem template, and one synthetic timeline.
+- [Database Incident Runbook Kit (free starter)](https://github.com/a6304212002/db-incident-starter): free MIT starter with a first-10-minutes triage card and one small read-only quick-health SQL check each for PostgreSQL and MySQL.
+- [Git Disaster Recovery Kit (free starter)](https://github.com/a6304212002/git-recovery-starter): free MIT starter with a read-only snapshot script and a recovery command card for the first hour after losing work in Git.
+
+## Support
+
+Contact the seller through the Gumroad product page or your Gumroad receipt.
+
+## License
+
+All files in this starter are released under the MIT License. See LICENSE.
