@@ -96,3 +96,10 @@ Contact the seller through the Gumroad product page or your Gumroad receipt.
 ## License
 
 All files in this starter are released under the MIT License. See LICENSE.
+
+## Related Field Guides & Companion Kits
+
+- [Inbound Lead Desk for n8n (free starter)](https://github.com/a6304212002/inbound-lead-desk-free)
+- [Invoice Inbox Ledger for n8n (free starter)](https://github.com/a6304212002/invoice-inbox-ledger-free)
+- [All field guides](https://github.com/a6304212002/dev-incident-tools/tree/main/guides)
+- [n8n Operations Trio (companion kit bundle)](https://grokbotuser62.gumroad.com/l/n8n-operations-trio?utm_source=github&utm_medium=readme&utm_campaign=support_inbox_desk_free)
